@@ -21,6 +21,7 @@ from nexus_play.data.repositories.categories import CategoryError
 from nexus_play.integrations.exe_info import read_version_info, suggest_developer, suggest_title
 from nexus_play.ui import icons
 from nexus_play.ui.dialogs import confirm
+from nexus_play.ui.screen_fit import fit_to_screen, scroll_body
 from nexus_play.ui.theme import current_palette, with_alpha
 from nexus_play.ui.widgets.common import button, label
 from nexus_play.ui.widgets.cover_art import paint_placeholder, rounded_clip
@@ -33,6 +34,15 @@ TARGET_PLACEHOLDERS = {
     "emulator": "C:\\Jogos\\SNES\\Jogo (USA).sfc",
 }
 EXE_FILTER = "Programas (*.exe *.bat *.cmd *.lnk *.url);;Todos os arquivos (*.*)"
+
+
+IMAGE_COLUMN_WIDTH = 200
+
+
+def _shrinkable(combo: QComboBox) -> None:
+    """A lista pode ficar mais estreita que o item mais longo (telas pequenas); ocupa a largura disponível."""
+    combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+    combo.setMinimumContentsLength(14)
 
 
 class ImagePreview(QWidget):
@@ -94,8 +104,6 @@ class GameDialog(QDialog):
 
         self.setWindowTitle("Editar jogo" if game else "Adicionar jogo")
         self.setModal(True)
-        self.resize(940, 720)
-        self.setMinimumSize(780, 560)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -105,7 +113,12 @@ class GameDialog(QDialog):
         body.setContentsMargins(28, 24, 12, 12)
         body.setSpacing(24)
         root.addLayout(body, 1)
-        body.addLayout(self._build_images_column())
+        images = QWidget()
+        images.setLayout(self._build_images_column())
+        images_scroll = scroll_body(images)
+        images_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        images_scroll.setFixedWidth(IMAGE_COLUMN_WIDTH + 14)   # espaço para a barra de rolagem
+        body.addWidget(images_scroll)
 
         scroll = QScrollArea(self)
         scroll.setWidgetResizable(True)
@@ -144,13 +157,15 @@ class GameDialog(QDialog):
                 self.target_edit.setText(initial_target)
                 self._suggest_from_target(initial_target)
         self._refresh_previews()
+        # Limitada à tela: em notebooks os campos rolam e Salvar/Cancelar continuam à vista.
+        fit_to_screen(self, 940, 720, 640, 420)
 
     # -------------------------------------------------------------- montagem
     def _build_images_column(self) -> QVBoxLayout:
         col = QVBoxLayout()
         col.setSpacing(8)
         col.addWidget(label("Capa", "section-title"))
-        self.cover_preview = ImagePreview(1.5, 200)
+        self.cover_preview = ImagePreview(1.5, IMAGE_COLUMN_WIDTH)
         col.addWidget(self.cover_preview)
         row = QHBoxLayout()
         self.cover_btn = button("Escolher…", icon="folder")
@@ -160,10 +175,10 @@ class GameDialog(QDialog):
         row.addWidget(self.cover_btn, 1)
         row.addWidget(self.cover_remove_btn)
         col.addLayout(row)
-        col.addWidget(label("Proporção ideal 2:3 (ex.: 600 × 900).", "faint"))
+        col.addWidget(label("Proporção ideal 2:3 (ex.: 600 × 900).", "faint", wrap=True))
         col.addSpacing(12)
         col.addWidget(label("Imagem de fundo", "section-title"))
-        self.background_preview = ImagePreview(9 / 16, 200)
+        self.background_preview = ImagePreview(9 / 16, IMAGE_COLUMN_WIDTH)
         col.addWidget(self.background_preview)
         row2 = QHBoxLayout()
         self.background_btn = button("Escolher…", icon="folder")
@@ -225,6 +240,7 @@ class GameDialog(QDialog):
     def _build_form(self) -> None:
         launch = self._section("Como iniciar")
         self.type_combo = QComboBox()
+        _shrinkable(self.type_combo)
         for key in MANUAL_LAUNCH_TYPES:
             self.type_combo.addItem(LAUNCH_TYPES[key], key)
         self.type_combo.currentIndexChanged.connect(lambda _: self._on_type_changed())
@@ -235,6 +251,7 @@ class GameDialog(QDialog):
         self.browse_btn.clicked.connect(self._browse_target)
         self._field(launch, "launch_target", "Arquivo", self.target_edit, self.browse_btn)
         self.emulator_combo = QComboBox()
+        _shrinkable(self.emulator_combo)
         self._fill_emulators()
         self._field(
             launch, "emulator", "Emulador ou player", self.emulator_combo,
@@ -274,6 +291,7 @@ class GameDialog(QDialog):
         self.title_edit.textChanged.connect(self._on_title_changed)
         self._field(info, "title", "Nome *", self.title_edit)
         self.platform_combo = QComboBox()
+        _shrinkable(self.platform_combo)
         self.platform_combo.setEditable(True)
         self.platform_combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.platform_combo.addItem("")

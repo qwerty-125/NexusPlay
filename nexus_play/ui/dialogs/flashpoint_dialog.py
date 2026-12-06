@@ -25,6 +25,7 @@ from nexus_play.ui.dialogs import confirm
 from nexus_play.ui.theme import current_palette
 from nexus_play.ui.widgets.common import button, label
 from nexus_play.ui.widgets.tasks import BackgroundTask
+from nexus_play.ui.screen_fit import fit_to_screen
 
 log = logging.getLogger("nexus.ui.flashpoint")
 
@@ -72,8 +73,7 @@ class FlashpointDialog(QDialog):
 
         self.setWindowTitle("Adicionar jogos do Flashpoint")
         self.setModal(True)
-        self.resize(1060, 720)
-        self.setMinimumSize(800, 540)
+        fit_to_screen(self, 1060, 720, 640, 420)
         self._build()
 
         self._debounce = QTimer(self)

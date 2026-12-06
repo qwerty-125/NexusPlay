@@ -14,6 +14,7 @@ from nexus_play.core import logs
 from nexus_play.ui.desktop import open_path
 from nexus_play.ui.theme import current_palette
 from nexus_play.ui.widgets.common import button, label
+from nexus_play.ui.screen_fit import fit_to_screen
 
 LEVEL_FILTERS = [
     ("DEBUG", "Todos os registros"),
@@ -53,7 +54,7 @@ class LogViewerDialog(QDialog):
         super().__init__(parent)
         self.log_dir = Path(log_dir)
         self.setWindowTitle("Registros do Nexus Play")
-        self.resize(1000, 640)
+        fit_to_screen(self, 1000, 640, 560, 380)
         self.entries: list[logs.LogEntry] = []
         self._last_signature: tuple | None = None
 

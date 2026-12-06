@@ -3,6 +3,14 @@
 Todas as mudanças relevantes do Nexus Play. As versões seguem
 [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.1] — 2026-12-06
+
+### Corrigido
+- Janelas em notebooks e telas pequenas: "Importar jogos", "Adicionar/Editar jogo", "Adicionar jogos do
+  Flashpoint", "Importar lista", "Registros" e "Categorias" agora cabem na área útil da tela, ficam
+  centralizadas e podem ser maximizadas. O conteúdo que não couber rola dentro da janela e os botões
+  (Importar, Salvar, Cancelar, Fechar) ficam sempre visíveis.
+
 ## [1.0.0] — 2026-12-06
 
 Primeira versão pública.

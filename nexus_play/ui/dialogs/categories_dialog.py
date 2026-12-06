@@ -14,6 +14,7 @@ from nexus_play.data.repositories.categories import CategoryError
 from nexus_play.ui import icons
 from nexus_play.ui.dialogs import confirm
 from nexus_play.ui.widgets.common import button, label
+from nexus_play.ui.screen_fit import fit_to_screen
 
 
 def _jogos(n: int) -> str:
@@ -25,7 +26,7 @@ class CategoriesDialog(QDialog):
         super().__init__(parent)
         self.library = library
         self.setWindowTitle("Categorias")
-        self.resize(560, 520)
+        fit_to_screen(self, 560, 520, 420, 360)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(24, 22, 24, 20)

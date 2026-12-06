@@ -23,6 +23,7 @@ from nexus_play.core.importer import (
 from nexus_play.integrations.stores import StoreScan, epic, gog, steam
 from nexus_play.ui import icons
 from nexus_play.ui.dialogs import confirm
+from nexus_play.ui.screen_fit import fit_to_screen, scroll_body
 from nexus_play.ui.theme import current_palette, rgba
 from nexus_play.ui.widgets.common import Card, button, label
 from nexus_play.ui.widgets.tasks import BackgroundTask
@@ -93,8 +94,6 @@ class ImportDialog(QDialog):
 
         self.setWindowTitle("Importar jogos")
         self.setModal(True)
-        self.resize(1000, 680)
-        self.setMinimumSize(760, 520)
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         self.pages = QStackedWidget()
@@ -103,22 +102,33 @@ class ImportDialog(QDialog):
         self._build_progress()
         self._build_review()
         self.pages.setCurrentWidget(self.sources_page)
+        # Limitada à tela: em notebooks e telas pequenas o conteúdo rola e os botões continuam à vista.
+        fit_to_screen(self, 1000, 680, 640, 420)
         self.refresh_stores()
 
     # ------------------------------------------------------------- páginas
-    def _page(self, title: str, subtitle: str) -> tuple[QWidget, QVBoxLayout]:
+    def _page(self, title: str, subtitle: str) -> tuple[QWidget, QVBoxLayout, QHBoxLayout]:
+        """Página com conteúdo rolável e rodapé fixo (os botões nunca saem da janela)."""
         page = QWidget()
-        layout = QVBoxLayout(page)
-        layout.setContentsMargins(32, 26, 32, 22)
+        outer = QVBoxLayout(page)
+        outer.setContentsMargins(32, 26, 32, 22)
+        outer.setSpacing(14)
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(14)
         layout.addWidget(label(title, "page-title"))
         sub = label(subtitle, "page-subtitle", wrap=True)
         layout.addWidget(sub)
+        page.scroll = scroll_body(content)
+        outer.addWidget(page.scroll, 1)
+        footer = QHBoxLayout()
+        outer.addLayout(footer)
         self.pages.addWidget(page)
-        return page, layout
+        return page, layout, footer
 
     def _build_sources(self) -> None:
-        self.sources_page, layout = self._page(
+        self.sources_page, layout, footer = self._page(
             "Importar jogos",
             "Escolha onde procurar. Você revisa tudo antes de qualquer jogo entrar na biblioteca.",
         )
@@ -145,8 +155,11 @@ class ImportDialog(QDialog):
         stores.body.setSpacing(0)
         head = QHBoxLayout()
         head.addWidget(label("Lojas e Flashpoint", "section-title"))
-        head.addStretch(1)
-        head.addWidget(label("Lê apenas os arquivos já existentes neste computador. Nada é alterado neles.", "faint"))
+        head.addSpacing(16)
+        note = label("Lê apenas os arquivos já existentes neste computador. Nada é alterado neles.", "faint",
+                     wrap=True)
+        note.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        head.addWidget(note, 1)
         stores.body.addLayout(head)
         self.store_rows: dict[str, SourceRow] = {}
         for key, name in (("steam", "Steam"), ("epic", "Epic Games"), ("gog", "GOG")):
@@ -166,16 +179,15 @@ class ImportDialog(QDialog):
         stores.body.addWidget(self.flashpoint_row)
         layout.addWidget(stores)
         layout.addStretch(1)
-        footer = QHBoxLayout()
         footer.addStretch(1)
         close = button("Fechar")
         close.clicked.connect(self.reject)
         footer.addWidget(close)
-        layout.addLayout(footer)
         self._update_watched_row()
 
     def _build_progress(self) -> None:
-        self.progress_page, layout = self._page("Procurando jogos…", "Isso pode levar alguns segundos em pastas grandes.")
+        self.progress_page, layout, footer = self._page(
+            "Procurando jogos…", "Isso pode levar alguns segundos em pastas grandes.")
         layout.addSpacing(20)
         self.progress_bar = QProgressBar()
         self.progress_bar.setRange(0, 0)
@@ -185,18 +197,22 @@ class ImportDialog(QDialog):
         self.progress_label = label("", "muted", wrap=True)
         layout.addWidget(self.progress_label)
         layout.addStretch(1)
-        footer = QHBoxLayout()
         footer.addStretch(1)
         self.cancel_scan_btn = button("Cancelar")
         self.cancel_scan_btn.clicked.connect(self.cancel_scan)
         footer.addWidget(self.cancel_scan_btn)
-        layout.addLayout(footer)
 
     def _build_review(self) -> None:
-        self.review_page, layout = self._page("Revisar jogos encontrados", "")
+        self.review_page, layout, footer = self._page("Revisar jogos encontrados", "")
         self.review_subtitle = layout.itemAt(1).widget()
+        tools_box = QVBoxLayout()
+        tools_box.setSpacing(6)
         tools = QHBoxLayout()
         tools.setSpacing(8)
+        tools_box.addLayout(tools)
+        # Em janelas estreitas a caixa "Mostrar…" desce para uma segunda linha.
+        self._tools_row, self._tools_row2 = tools, QHBoxLayout()
+        tools_box.addLayout(self._tools_row2)
         self.select_all_btn = button("Marcar todos", variant="ghost", icon="check")
         self.select_all_btn.clicked.connect(lambda: self.set_all_selected(True))
         self.select_none_btn = button("Desmarcar todos", variant="ghost", icon="close")
@@ -210,7 +226,7 @@ class ImportDialog(QDialog):
         self.show_all_check = QCheckBox("Mostrar os que já estão na biblioteca ou foram ignorados")
         self.show_all_check.toggled.connect(self._apply_visibility)
         tools.addWidget(self.show_all_check)
-        layout.addLayout(tools)
+        layout.addLayout(tools_box)
 
         self.table = QTableWidget(0, 5)
         self.table.setObjectName("GameTable")
@@ -233,6 +249,8 @@ class ImportDialog(QDialog):
         self.table.setColumnWidth(COL_ORIGIN, 200)
         self.table.setColumnWidth(COL_STATUS, 190)
         self.table.itemChanged.connect(self._on_item_changed)
+        self.table.setMinimumHeight(170)
+        header.setMinimumSectionSize(60)
         layout.addWidget(self.table, 1)
         hint = label("Clique duas vezes no nome para corrigi-lo. Quando a pasta tem mais de um programa, "
                      "escolha o principal na coluna “Programa ou link”.", "faint", wrap=True)
@@ -242,7 +260,6 @@ class ImportDialog(QDialog):
         self.errors_label.hide()
         layout.addWidget(self.errors_label)
 
-        footer = QHBoxLayout()
         self.back_btn = button("Voltar", icon="chevron-left")
         self.back_btn.clicked.connect(lambda: self.pages.setCurrentWidget(self.sources_page))
         footer.addWidget(self.back_btn)
@@ -253,7 +270,27 @@ class ImportDialog(QDialog):
         self.import_btn = button("Importar", variant="primary", icon="download")
         self.import_btn.clicked.connect(self.import_selected)
         footer.addWidget(self.import_btn)
-        layout.addLayout(footer)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 - API do Qt
+        super().resizeEvent(event)
+        self._arrange_review_tools()
+
+    def _arrange_review_tools(self) -> None:
+        """Põe "Mostrar os que já estão…" ao lado dos botões ou, se faltar largura, embaixo deles."""
+        if not hasattr(self, "_tools_row"):
+            return
+        needed = sum(b.sizeHint().width() for b in (self.select_all_btn, self.select_none_btn, self.ignore_btn))
+        needed += self.show_all_check.sizeHint().width() + 8 * 4 + 24
+        # Largura útil da página (margens de 32 px e a barra de rolagem), mesmo com a página ainda oculta.
+        available = self.width() - 64 - 16
+        target = self._tools_row if available >= needed else self._tools_row2
+        if target.indexOf(self.show_all_check) < 0:
+            target.addWidget(self.show_all_check)
+        # Colunas proporcionais à largura: em janelas estreitas o nome do jogo continua legível.
+        width = available
+        for column, default, share, minimum in ((COL_TARGET, 250, 0.24, 130), (COL_ORIGIN, 200, 0.2, 110),
+                                                (COL_STATUS, 190, 0.15, 90)):
+            self.table.setColumnWidth(column, max(minimum, min(default, int(width * share))))
 
     # ---------------------------------------------------------------- origens
     def _update_watched_row(self) -> None:
@@ -402,6 +439,7 @@ class ImportDialog(QDialog):
             self.errors_label.setText("Avisos:\n" + shown)
         self._update_import_button()
         self.pages.setCurrentWidget(self.review_page)
+        self._arrange_review_tools()
 
     def _fill_table(self) -> None:
         self._filling = True

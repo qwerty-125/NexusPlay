@@ -328,6 +328,7 @@ Plano aprovado com as propostas padrão:
 | — | Atualização: jogos e instâncias fixados | ✅ Concluída (06/12/2026) |
 | — | Correção: Minecraft separado da biblioteca principal | ✅ Concluída (06/12/2026) |
 | — | Distribuição: instalador oficial para o GitHub (`instalador/`) | ✅ Concluída (06/12/2026) |
+| — | Correção: janelas em telas pequenas (importar jogos e outras) | ✅ Concluída (06/12/2026) |
 
 Detalhes, testes e medições de cada etapa: [docs/PROGRESSO.md](docs/PROGRESSO.md).
 
@@ -449,3 +450,21 @@ configuração, sempre com uma instalação zerada.
 - **Sem assinatura digital** (não há certificado); o SmartScreen pode avisar na primeira execução.
 - **Testes internos** (`build_installer.bat -Test`): variante "Nexus Play (teste interno)" com outro
   `AppId`, pasta temporária e perfil de usuário falso; nunca toca na instalação real nem nos dados reais.
+
+## 15. Correção: janelas em notebooks e telas pequenas (06/12/2026)
+
+Problema: a janela "Importar jogos" tinha tamanho e mínimo fixos (1000×680, mínimo 760×520) e o conteúdo
+da página de origens exigia ainda mais altura. Em telas pequenas (ex.: 1366×768 com escala de 150%, ~910×490
+úteis) a janela passava da tela e o botão "Importar" podia ficar fora dela, sem como redimensionar.
+
+- Novo `ui/screen_fit.py`: `fit_to_screen` limita o tamanho preferido e o mínimo a 94% da área útil da
+  tela da janela-mãe (sem a barra de tarefas), centraliza e habilita maximizar; `scroll_body` envolve o
+  conteúdo numa rolagem sem moldura.
+- Importar jogos: cada página tem conteúdo rolável e **rodapé fixo** (Fechar / Cancelar / Voltar /
+  Importar sempre visíveis); a caixa "Mostrar os que já estão…" desce para uma segunda linha quando falta
+  largura; colunas da revisão proporcionais à largura (o nome do jogo continua legível); aviso das lojas
+  com quebra de linha.
+- Mesmo cuidado no editor de jogo (coluna das imagens também rolável; listas "Tipo", "Emulador" e
+  "Plataforma" podem ficar mais estreitas que o item mais longo), na busca do Flashpoint, na importação
+  de lista, nos registros e nas categorias.
+- Em telas grandes nada muda: mesmos tamanhos e mesmo visual de antes.

@@ -250,3 +250,44 @@ def test_check_all_paths_updates_status(qtbot, window, context, tmp_path, monkey
     assert context.library.get(ok.id).install_status == "installed"
     assert context.library.get(gone.id).install_status == "missing"
     assert "1 jogo" in shown[0]
+
+
+@pytest.mark.parametrize("area", [(900, 460), (1280, 680), (1920, 1040)])
+def test_dialog_fits_small_screens(qtbot, window, context, tmp_path, monkeypatch, area):
+    """Em notebooks e telas pequenas a janela cabe na tela e os botões continuam visíveis."""
+    from PySide6.QtCore import QRect
+
+    from nexus_play.ui import screen_fit
+
+    width, height = area
+    monkeypatch.setattr(screen_fit, "available_geometry", lambda widget=None: QRect(0, 0, width, height))
+    dialog = ImportDialog(context, window)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    qtbot.waitExposed(dialog)
+
+    def fits() -> None:
+        assert dialog.width() <= width and dialog.height() <= height
+        assert dialog.minimumWidth() <= width and dialog.minimumHeight() <= height
+        hint = dialog.minimumSizeHint()      # o conteúdo não força a janela a crescer além da tela
+        assert hint.width() <= width and hint.height() <= height
+
+    def visible_in_dialog(widget) -> bool:
+        rect = widget.rect().translated(widget.mapTo(dialog, widget.rect().topLeft()))
+        return widget.isVisible() and dialog.rect().contains(rect)
+
+    fits()
+    close = next(b for b in dialog.sources_page.findChildren(type(dialog.import_btn)) if b.text() == "Fechar")
+    assert visible_in_dialog(close)
+
+    dialog.scan_paths([str(make_games(tmp_path / "Jogos"))])
+    wait_review(qtbot, dialog)
+    qtbot.wait(50)
+    fits()
+    for widget in (dialog.import_btn, dialog.back_btn):
+        assert visible_in_dialog(widget)
+    # A janela pode ser encolhida até o mínimo sem esconder os botões.
+    dialog.resize(dialog.minimumSize())
+    qtbot.wait(50)
+    assert visible_in_dialog(dialog.import_btn)
+    assert dialog.table.height() >= 120

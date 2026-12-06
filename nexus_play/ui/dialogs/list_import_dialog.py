@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 from nexus_play.core.library_io import ImportPlan, ImportSummary, apply_import
 from nexus_play.core.models import LAUNCH_TYPE_SHORT
 from nexus_play.ui.widgets.common import button, label
+from nexus_play.ui.screen_fit import fit_to_screen
 
 STATUS_LABELS = {"new": "Novo", "duplicate": "Já na biblioteca", "invalid": "Não será importado"}
 
@@ -21,7 +22,7 @@ class ListImportDialog(QDialog):
         self.plan = plan
         self.summary: ImportSummary | None = None
         self.setWindowTitle("Importar lista de jogos")
-        self.resize(900, 600)
+        fit_to_screen(self, 900, 600, 560, 380)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(24, 22, 24, 20)
