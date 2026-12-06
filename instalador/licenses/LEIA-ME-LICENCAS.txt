@@ -1,0 +1,58 @@
+NEXUS PLAY — COMPONENTES DE TERCEIROS
+=====================================
+
+O Nexus Play é distribuído junto com os componentes de código aberto abaixo,
+que fazem parte do programa instalado (pasta "_internal"). As versões exatas
+estão em VERSOES.txt e os textos completos das licenças estão nesta pasta.
+
+Nenhum jogo, launcher ou programa de terceiros (Minecraft, CurseForge,
+Modrinth, Flashpoint, emuladores, Steam etc.) é distribuído com o Nexus Play:
+ele apenas detecta e abre o que já estiver instalado no computador.
+
+
+Python 3.12 (runtime)
+  Licença: Python Software Foundation License (PSF) e as licenças dos
+  componentes incluídos no Python (OpenSSL, SQLite, libffi, zlib, bzip2, xz,
+  expat e outros), todas listadas no arquivo:
+  Python-PSF-LICENSE.txt
+  Fonte: https://www.python.org/
+
+Qt 6 e Qt for Python (PySide6-Essentials e shiboken6)
+  Licença: GNU Lesser General Public License v3 (LGPL-3.0.txt), que
+  incorpora a GNU General Public License v3 (GPL-3.0.txt).
+  As bibliotecas do Qt são usadas sem modificações e ligadas dinamicamente
+  (arquivos .dll e .pyd em "_internal\PySide6" e "_internal\shiboken6").
+  Você pode substituí-las por outra versão compatível, construída por você.
+  O código-fonte correspondente está disponível em:
+    https://code.qt.io/  e  https://download.qt.io/official_releases/QtForPython/
+  Componentes de terceiros contidos no próprio Qt e suas licenças:
+    https://doc.qt.io/qt-6/licenses-used-in-qt.html
+
+pygame-ce (usado apenas para ler controles por meio do SDL2)
+  Licença: GNU Lesser General Public License v2.1 (pygame-ce-LGPL-2.1.txt).
+  Ligado dinamicamente e sem modificações; pode ser substituído.
+  Inclui as bibliotecas SDL2, SDL2_image, SDL2_mixer e SDL2_ttf (licença
+  zlib), FreeType (FreeType License), libpng (libpng License), libjpeg
+  (IJG), libtiff, libwebp (BSD), Ogg/Opus (BSD), libxmp (MIT), WavPack
+  (BSD) e PortMidi (MIT), conforme distribuídas pelo pygame-ce.
+  Código-fonte: https://github.com/pygame-community/pygame-ce
+
+psutil
+  Licença: BSD 3-Clause (psutil-BSD-3-Clause.txt)
+  Fonte: https://github.com/giampaolo/psutil
+
+PyYAML
+  Licença: MIT (PyYAML-MIT.txt)
+  Fonte: https://github.com/yaml/pyyaml
+
+websocket-client
+  Licença: Apache License 2.0 (websocket-client-Apache-2.0.txt)
+  Fonte: https://github.com/websocket-client/websocket-client
+
+PyInstaller (carregador do executável)
+  Licença: GPL v2 ou posterior, com exceção que permite distribuir
+  programas gerados com ele sob qualquer licença (PyInstaller-COPYING.txt).
+  Fonte: https://github.com/pyinstaller/pyinstaller
+
+Microsoft Visual C++ Runtime (VCRUNTIME140.dll, ucrtbase.dll e api-ms-win-*.dll)
+  Arquivos redistribuíveis da Microsoft que acompanham o Python oficial.

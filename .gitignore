@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+*.spec.bak
+
+# Saídas do instalador (geradas por instalador\build_installer.bat)
+instalador/build/
+instalador/dist/
+instalador/logs/
+
+# Dados pessoais nunca vão para o repositório
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.log
+dados/
+portable.txt
+.env

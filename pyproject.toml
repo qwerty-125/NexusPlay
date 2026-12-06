@@ -1,0 +1,24 @@
+[project]
+name = "nexus-play"
+version = "1.0.0"
+description = "Launcher universal de jogos para Windows 11"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "PySide6-Essentials>=6.7",
+    "psutil>=5.9",
+    "pygame-ce>=2.4",
+    "PyYAML>=6",
+    "websocket-client>=1.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-qt>=4.4", "pyinstaller>=6"]
+
+[project.gui-scripts]
+nexus-play = "nexus_play.app:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+qt_api = "pyside6"

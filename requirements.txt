@@ -1,0 +1,6 @@
+# Dependências de execução do Nexus Play (Python 3.12)
+PySide6-Essentials>=6.7
+psutil>=5.9
+pygame-ce>=2.4
+PyYAML>=6
+websocket-client>=1.7

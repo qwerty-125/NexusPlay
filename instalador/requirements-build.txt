@@ -1,0 +1,16 @@
+# Ambiente de build do instalador (instalador\build\venv), separado do ambiente
+# de desenvolvimento. Versões fixas para que cada build gere o mesmo pacote.
+# Para atualizar uma dependência: mude a versão aqui, gere o instalador e rode
+# os testes internos (build_installer.bat -Test).
+
+# Usadas pelo Nexus Play (entram no pacote)
+PySide6-Essentials==6.12.1
+shiboken6==6.12.1
+psutil==7.2.2
+pygame-ce==2.5.8
+PyYAML==6.0.4
+websocket-client==1.9.2
+
+# Só para gerar o executável (não entram no pacote)
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10
